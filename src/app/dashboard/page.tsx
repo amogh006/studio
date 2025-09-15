@@ -2,24 +2,58 @@
 
 import { useState, useEffect } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
 import PresentationView from "@/components/presentation-view";
 import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { generateSlides } from "@/ai/flows/generate-slides-flow";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [slides, setSlides] = useState<ImagePlaceholder[] | null>(null);
   const [isPresenting, setIsPresenting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleUploadSuccess = () => {
-    // In a real app, you'd process the uploaded file.
-    // Here, we'll just use the placeholder data.
-    setSlides(PlaceHolderImages);
+  const handleFileUpload = async (file: File) => {
+    setIsGenerating(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const dataUri = event.target?.result as string;
+        if (dataUri) {
+          const result = await generateSlides({ presentationDataUri: dataUri });
+          const generatedSlides = result.slides.map((slide, index) => ({
+            ...slide,
+            imageUrl: `https://picsum.photos/seed/gen${index}/${1280}/${720}`,
+          }));
+          setSlides(generatedSlides);
+        }
+      };
+      reader.onerror = (error) => {
+        console.error("Error reading file:", error);
+        toast({
+            variant: "destructive",
+            title: "File Read Error",
+            description: "Could not read the uploaded file. Please try again.",
+        });
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error("Error generating slides:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Generation Failed",
+        description: "Could not generate slides from the presentation. Please try again.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
+
 
   const handleStartPresenting = () => {
     setIsPresenting(true);
@@ -62,7 +96,7 @@ export default function DashboardPage() {
       <main className="flex min-h-screen flex-col items-center justify-center p-4 pt-24">
         <div className="w-full max-w-6xl">
           {!slides ? (
-            <PptUploader onUploadSuccess={handleUploadSuccess} />
+            <PptUploader onFileUpload={handleFileUpload} isUploading={isGenerating} />
           ) : (
             <SlidePreview slides={slides} onStartPresenting={handleStartPresenting} onReset={handleReset} />
           )}

@@ -1,40 +1,23 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { FileUp, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 interface PptUploaderProps {
-  onUploadSuccess: () => void;
+  onFileUpload: (file: File) => void;
+  isUploading: boolean;
 }
 
-export default function PptUploader({ onUploadSuccess }: PptUploaderProps) {
-  const [isUploading, setIsUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  const handleUpload = useCallback(() => {
-    setIsUploading(true);
-    setProgress(0);
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(onUploadSuccess, 500);
-          return 100;
-        }
-        return prev + 10;
-      });
-    }, 200);
-  }, [onUploadSuccess]);
+export default function PptUploader({ onFileUpload, isUploading }: PptUploaderProps) {
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
-      handleUpload();
+      onFileUpload(acceptedFiles[0]);
     }
-  }, [handleUpload]);
+  }, [onFileUpload]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -56,8 +39,8 @@ export default function PptUploader({ onUploadSuccess }: PptUploaderProps) {
                 {isUploading ? (
                     <div className="space-y-4">
                         <Loader2 className="h-12 w-12 mx-auto animate-spin text-primary" style={{ color: 'hsl(var(--primary))' }} />
-                        <p>Processing your presentation...</p>
-                        <Progress value={progress} className="w-full" />
+                        <p>Generating slides with AI...</p>
+                        <p className="text-sm text-muted-foreground">This may take a moment.</p>
                     </div>
                 ) : (
                     <div
