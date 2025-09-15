@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
 import PresentationView from "@/components/presentation-view";
@@ -20,10 +19,46 @@ export default function DashboardPage() {
 
   const handleFileUpload = async (file: File) => {
     setIsGenerating(true);
-    // Simulate processing time
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setSlides(PlaceHolderImages);
-    setIsGenerating(false);
+    
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('http://0.0.0.0:8000/convert-ppt/', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to convert presentation');
+      }
+
+      const data = await response.json();
+      
+      if (data.status === 'success' && data.slides) {
+        const formattedSlides: ImagePlaceholder[] = data.slides.map((slide: any) => ({
+          id: `slide-${slide.slide_number}`,
+          description: `Slide ${slide.slide_number}`,
+          imageUrl: `data:${slide.content_type};base64,${slide.image_data}`,
+          imageHint: 'presentation slide'
+        }));
+        setSlides(formattedSlides);
+      } else {
+        throw new Error('Invalid response from server');
+      }
+    } catch (error) {
+      console.error(error);
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+      toast({
+        variant: "destructive",
+        title: "Conversion Failed",
+        description: errorMessage,
+      });
+      setSlides(null);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
 
