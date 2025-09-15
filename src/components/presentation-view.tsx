@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from 'react';
 import { useEffect, useCallback } from 'react';
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
 import Image from "next/image";
