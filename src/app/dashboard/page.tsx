@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
 import PresentationView from "@/components/presentation-view";
 import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { generateSlides } from "@/ai/flows/generate-slides-flow";
 import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
@@ -20,38 +20,10 @@ export default function DashboardPage() {
 
   const handleFileUpload = async (file: File) => {
     setIsGenerating(true);
-    try {
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        const dataUri = event.target?.result as string;
-        if (dataUri) {
-          const result = await generateSlides({ presentationDataUri: dataUri });
-          const generatedSlides = result.slides.map((slide, index) => ({
-            ...slide,
-            imageUrl: `https://picsum.photos/seed/gen${index}/${1280}/${720}`,
-          }));
-          setSlides(generatedSlides);
-        }
-      };
-      reader.onerror = (error) => {
-        console.error("Error reading file:", error);
-        toast({
-            variant: "destructive",
-            title: "File Read Error",
-            description: "Could not read the uploaded file. Please try again.",
-        });
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error("Error generating slides:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Generation Failed",
-        description: "Could not generate slides from the presentation. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
+    // Simulate processing time
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    setSlides(PlaceHolderImages);
+    setIsGenerating(false);
   };
 
 
