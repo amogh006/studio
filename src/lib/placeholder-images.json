@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "slide-1",
+      "description": "Title Slide: The Future of AI",
+      "imageUrl": "https://picsum.photos/seed/slide1/1280/720",
+      "imageHint": "presentation title"
+    },
+    {
+      "id": "slide-2",
+      "description": "Introduction: What is AI?",
+      "imageUrl": "https://picsum.photos/seed/slide2/1280/720",
+      "imageHint": "question mark"
+    },
+    {
+      "id": "slide-3",
+      "description": "Key Milestones in AI History",
+      "imageUrl": "https://picsum.photos/seed/slide3/1280/720",
+      "imageHint": "timeline chart"
+    },
+    {
+      "id": "slide-4",
+      "description": "Current Applications of AI",
+      "imageUrl": "https://picsum.photos/seed/slide4/1280/720",
+      "imageHint": "technology icons"
+    },
+    {
+      "id": "slide-5",
+      "description": "Future Trends & Predictions",
+      "imageUrl": "https://picsum.photos/seed/slide5/1280/720",
+      "imageHint": "glowing brain"
+    },
+    {
+      "id": "slide-6",
+      "description": "Conclusion & Q&A",
+      "imageUrl": "https://picsum.photos/seed/slide6/1280/720",
+      "imageHint": "thank you"
+    }
+  ]
 }
