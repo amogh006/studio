@@ -15,22 +15,7 @@ export default function PptUploader({ onUploadSuccess }: PptUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      handleUpload();
-    }
-  }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'application/vnd.ms-powerpoint': ['.ppt'],
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
-    },
-    maxFiles: 1,
-  });
-  
-  const handleUpload = () => {
+  const handleUpload = useCallback(() => {
     setIsUploading(true);
     setProgress(0);
     const interval = setInterval(() => {
@@ -43,8 +28,23 @@ export default function PptUploader({ onUploadSuccess }: PptUploaderProps) {
         return prev + 10;
       });
     }, 200);
-  };
+  }, [onUploadSuccess]);
 
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      handleUpload();
+    }
+  }, [handleUpload]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/vnd.ms-powerpoint': ['.ppt'],
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+    },
+    maxFiles: 1,
+  });
+  
   return (
     <div className="flex items-center justify-center">
         <Card className="w-full max-w-lg text-center">
