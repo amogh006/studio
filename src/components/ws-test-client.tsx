@@ -11,7 +11,7 @@ export default function WebSocketTestClient() {
   const [messages, setMessages] = useState<string[]>([]);
   const ws = useRef<WebSocket | null>(null);
 
-  const wsUri = 'wss://j5xuxjhkdpp9wg-8000.proxy.runpod.net/ws';
+  const wsUri = 'ws://j5xuxjhkdpp9wg-8000.proxy.runpod.net/ws/presentation';
 
   const logMessage = (message: string) => {
     setMessages(prev => [...prev, `${new Date().toLocaleTimeString()}: ${message}`]);
