@@ -79,7 +79,7 @@ export default function PresentationView({ slides, onClose }: PresentationViewPr
                     fill
                     className="object-contain"
                     data-ai-hint={slide.imageHint}
-                    sizes="100vw"
+                    sizes="(max-width: 768px) 100vw, 80vw"
                   />
               </div>
             </CarouselItem>
