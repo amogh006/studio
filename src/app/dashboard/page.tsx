@@ -24,7 +24,7 @@ export default function DashboardPage() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('https://j5xuxjhkdpp9wg-8000.proxy.runpod.net/convert-ppt/', {
+      const response = await fetch('/api/convert', {
         method: 'POST',
         body: formData,
       });
