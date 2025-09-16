@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
-import PresentationView from "@/components/presentation-view";
+import AIPresenter from "@/components/ai-presenter";
 import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -109,7 +109,7 @@ export default function DashboardPage() {
           )}
         </div>
         {isPresenting && slides && (
-          <PresentationView slides={slides} onClose={handleClosePresentation} />
+          <AIPresenter slides={slides} onClose={handleClosePresentation} />
         )}
       </main>
     </>
