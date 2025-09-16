@@ -72,14 +72,14 @@ export default function PresentationView({ slides, onClose }: PresentationViewPr
         <CarouselContent className="w-full h-full">
           {slides.map((slide) => (
             <CarouselItem key={slide.id} className="flex items-center justify-center">
-              <div className="relative w-full h-full max-w-screen-2xl aspect-video max-h-[90vh]">
+              <div className="relative w-[95vw] h-[95vh]">
                  <Image
                     src={slide.imageUrl}
                     alt={slide.description}
                     fill
                     className="object-contain"
                     data-ai-hint={slide.imageHint}
-                    sizes="(max-width: 768px) 100vw, 80vw"
+                    sizes="100vw"
                   />
               </div>
             </CarouselItem>
