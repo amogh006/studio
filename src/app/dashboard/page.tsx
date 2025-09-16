@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
-import PresentationView from "@/components/presentation-view";
 import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import AIPresenter from "@/components/ai-presenter";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -63,6 +63,13 @@ export default function DashboardPage() {
 
 
   const handleStartPresenting = () => {
+    // Request fullscreen on user action
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch(err => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
+    }
     setIsPresenting(true);
   };
 
@@ -75,6 +82,10 @@ export default function DashboardPage() {
 
   const handleReset = () => {
     setSlides(null);
+  }
+
+  if (isPresenting && slides) {
+    return <AIPresenter slides={slides} onClose={handleClosePresentation} />;
   }
 
   return (
@@ -97,9 +108,6 @@ export default function DashboardPage() {
             <SlidePreview slides={slides} onStartPresenting={handleStartPresenting} onReset={handleReset} />
           )}
         </div>
-        {isPresenting && slides && (
-          <PresentationView slides={slides} onClose={handleClosePresentation} />
-        )}
       </main>
     </>
   );
