@@ -26,13 +26,6 @@ export default function AIPresenter({ slides, onClose }: AIPresenterProps) {
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-      });
-    }
-
     const newController = new PresentationController(WEBSOCKET_URI, {
       onStatusChange: setStatus,
       onError: (err) => {
@@ -54,11 +47,11 @@ export default function AIPresenter({ slides, onClose }: AIPresenterProps) {
     return () => {
       newController.disconnect();
     };
-  }, []);
+  }, [api]); // Rerunning on api change is not ideal, but needed for onSlideChange closure. Consider ref instead.
 
   React.useEffect(() => {
-    if (controller && slides.length > 0 && status === 'connecting') {
-      const presentationData = { slides: slides.map(s => ({ id: s.id, description: s.description })) };
+    if (controller && slides.length > 0 && (status === 'connecting' || status === 'ready')) {
+      const presentationData = { slides: slides.map((s, i) => ({ id: s.id, description: `Slide ${i + 1}: ${s.description}` })) };
       controller.loadPresentation(presentationData);
     }
   }, [controller, slides, status]);
@@ -90,7 +83,7 @@ export default function AIPresenter({ slides, onClose }: AIPresenterProps) {
     if (event.key === 'Escape') {
       onClose();
     }
-  }, [api, onClose]);
+  }, [onClose]);
 
   React.useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);

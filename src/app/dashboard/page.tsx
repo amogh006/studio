@@ -63,7 +63,16 @@ export default function DashboardPage() {
 
 
   const handleStartPresenting = () => {
-    setIsPresenting(true);
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch(err => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+        // Fallback for when fullscreen fails but we still want to present
+        setIsPresenting(true);
+      });
+    } else {
+       setIsPresenting(true);
+    }
   };
 
   const handleClosePresentation = () => {
@@ -79,7 +88,10 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
+      // If fullscreen is entered, show presenter. If exited, hide it.
+      if (document.fullscreenElement) {
+        setIsPresenting(true);
+      } else {
         setIsPresenting(false);
       }
     };
