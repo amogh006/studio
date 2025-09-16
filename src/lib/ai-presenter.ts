@@ -1,7 +1,7 @@
 
 class AudioChunkManager {
     private chunks: Map<string, { parts: Map<number, string>, totalParts: number }>;
-    private completedChunks: { id: string, data: string, isFirst: boolean }[];
+    private completedChunks: { id: string, data: string, isFinal: boolean }[];
     private currentAudio: HTMLAudioElement | null;
     private isPlaying: boolean;
     private onPlaybackComplete: () => void;
@@ -14,7 +14,7 @@ class AudioChunkManager {
         this.onPlaybackComplete = onPlaybackComplete;
     }
 
-    addChunk(chunkId: string, audioData: string, part: number | null, totalParts: number | null, isFirst: boolean) {
+    addChunk(chunkId: string, audioData: string, part: number | null, totalParts: number | null, isFinal: boolean) {
         if (part && totalParts) {
             const baseId = chunkId.split('-')[0];
             if (!this.chunks.has(baseId)) {
@@ -25,12 +25,12 @@ class AudioChunkManager {
             
             if (this.chunks.get(baseId)!.parts.size === totalParts) {
                 const completeAudio = this.reconstructChunk(baseId);
-                this.completedChunks.push({ id: baseId, data: completeAudio, isFirst });
+                this.completedChunks.push({ id: baseId, data: completeAudio, isFinal });
                 this.chunks.delete(baseId);
                 this.playNext();
             }
         } else {
-            this.completedChunks.push({ id: chunkId, data: audioData, isFirst });
+            this.completedChunks.push({ id: chunkId, data: audioData, isFinal });
             this.playNext();
         }
     }
@@ -53,9 +53,12 @@ class AudioChunkManager {
         if (chunk) {
             await this.playAudio(chunk.data);
             this.isPlaying = false;
+            
+            const isLastChunkAndPlaybackFinished = chunk.isFinal && this.completedChunks.length === 0;
+
             if (this.completedChunks.length > 0) {
                  this.playNext();
-            } else {
+            } else if (isLastChunkAndPlaybackFinished) {
                  this.onPlaybackComplete();
             }
         } else {
@@ -67,6 +70,7 @@ class AudioChunkManager {
         return new Promise((resolve, reject) => {
             try {
                 const audio = new Audio();
+                // Correctly decode base64 and create Blob
                 const byteCharacters = atob(audioDataB64);
                 const byteNumbers = new Array(byteCharacters.length);
                 for (let i = 0; i < byteCharacters.length; i++) {
@@ -134,8 +138,9 @@ export class PresentationController {
         this.uri = uri;
         this.callbacks = callbacks;
         this.audioManager = new AudioChunkManager(() => {
+            // This callback is now triggered only after the final audio chunk of a slide has played
             if (this.state === 'presenting') {
-                this.handleSlideDone();
+                this.send({ type: 'slide_done', slide_number: this.currentSlide });
             }
         });
         this.connect();
@@ -179,6 +184,7 @@ export class PresentationController {
             setTimeout(() => this.connect(), 2000 * this.reconnectAttempts);
         } else {
             this.callbacks.onError('Failed to reconnect to WebSocket server.');
+            this.callbacks.onStatusChange('error');
         }
     }
 
@@ -203,7 +209,7 @@ export class PresentationController {
 
     private startSlide(slideNumber: number) {
         if (this.state === 'presenting') {
-            this.stopPresentation();
+            this.audioManager.stop();
         }
         
         this.currentSlide = slideNumber;
@@ -226,10 +232,11 @@ export class PresentationController {
 
     disconnect() {
         if (this.ws) {
-            this.ws.onclose = null;
+            this.ws.onclose = null; // Prevent reconnect attempts on manual disconnect
             this.ws.close();
         }
-        this.stopPresentation();
+        this.audioManager.stop();
+        this.state = 'idle';
     }
 
     private handleMessage(data: any) {
@@ -237,8 +244,12 @@ export class PresentationController {
             case 'audio_chunk':
                 this.handleAudioChunk(data);
                 break;
+            case 'slide_done':
+                this.handleSlideDone();
+                break;
             case 'error':
                  this.callbacks.onError(data.message || 'Received error from server');
+                 this.callbacks.onStatusChange('error');
                  break;
         }
     }
@@ -259,6 +270,7 @@ export class PresentationController {
         } else {
             this.state = 'idle';
             this.callbacks.onComplete();
+            this.callbacks.onStatusChange('ready');
         }
     }
 }
