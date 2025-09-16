@@ -8,7 +8,7 @@ import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import AIPresenter from "@/components/ai-presenter";
+import PresentationView from "@/components/presentation-view";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -63,13 +63,6 @@ export default function DashboardPage() {
 
 
   const handleStartPresenting = () => {
-    // Request fullscreen on user action
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-      });
-    }
     setIsPresenting(true);
   };
 
@@ -85,7 +78,7 @@ export default function DashboardPage() {
   }
 
   if (isPresenting && slides) {
-    return <AIPresenter slides={slides} onClose={handleClosePresentation} />;
+    return <PresentationView slides={slides} onClose={handleClosePresentation} />;
   }
 
   return (

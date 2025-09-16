@@ -76,10 +76,11 @@ export default function PresentationView({ slides, onClose }: PresentationViewPr
                  <Image
                     src={slide.imageUrl}
                     alt={slide.description}
-                    fill
+                    width={1280}
+                    height={720}
                     className="object-contain"
                     data-ai-hint={slide.imageHint}
-                    sizes="100vw"
+                    priority
                   />
               </div>
             </CarouselItem>
