@@ -18,15 +18,6 @@ export default function PresentationView({ slides, onClose }: PresentationViewPr
   const [current, setCurrent] = React.useState(0)
   const [count, setCount] = React.useState(0)
 
-  useEffect(() => {
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-      });
-    }
-  }, []);
-
   React.useEffect(() => {
     if (!api) {
       return

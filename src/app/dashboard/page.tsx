@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import PresentationView from "@/components/presentation-view";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import WebSocketTestClient from "@/components/ws-test-client";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -63,6 +65,13 @@ export default function DashboardPage() {
 
 
   const handleStartPresenting = () => {
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch(err => {
+        // Silently fail or log a less intrusive error if full-screen is not critical
+        console.log(`Full-screen request failed: ${err.message}`);
+      });
+    }
     setIsPresenting(true);
   };
 
@@ -94,13 +103,22 @@ export default function DashboardPage() {
         </Button>
       </header>
       <main className="flex min-h-screen flex-col items-center justify-center p-4 pt-24">
-        <div className="w-full max-w-6xl">
-          {!slides ? (
-            <PptUploader onFileUpload={handleFileUpload} isUploading={isGenerating} />
-          ) : (
-            <SlidePreview slides={slides} onStartPresenting={handleStartPresenting} onReset={handleReset} />
-          )}
-        </div>
+        <Tabs defaultValue="presentation" className="w-full max-w-6xl">
+          <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
+            <TabsTrigger value="presentation">Presentation</TabsTrigger>
+            <TabsTrigger value="ws-test">WebSocket Test</TabsTrigger>
+          </TabsList>
+          <TabsContent value="presentation" className="mt-6">
+            {!slides ? (
+              <PptUploader onFileUpload={handleFileUpload} isUploading={isGenerating} />
+            ) : (
+              <SlidePreview slides={slides} onStartPresenting={handleStartPresenting} onReset={handleReset} />
+            )}
+          </TabsContent>
+          <TabsContent value="ws-test" className="mt-6">
+            <WebSocketTestClient />
+          </TabsContent>
+        </Tabs>
       </main>
     </>
   );
