@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
 import PptUploader from "@/components/ppt-uploader";
 import SlidePreview from "@/components/slide-preview";
-import AIPresenter from "@/components/ai-presenter";
+import PresentationView from "@/components/presentation-view";
 import { Sparkles, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -63,16 +63,7 @@ export default function DashboardPage() {
 
 
   const handleStartPresenting = () => {
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-        // Fallback for when fullscreen fails but we still want to present
-        setIsPresenting(true);
-      });
-    } else {
-       setIsPresenting(true);
-    }
+    setIsPresenting(true);
   };
 
   const handleClosePresentation = () => {
@@ -85,20 +76,6 @@ export default function DashboardPage() {
   const handleReset = () => {
     setSlides(null);
   }
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      // If fullscreen is entered, show presenter. If exited, hide it.
-      if (document.fullscreenElement) {
-        setIsPresenting(true);
-      } else {
-        setIsPresenting(false);
-      }
-    };
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
 
   return (
     <>
@@ -121,7 +98,7 @@ export default function DashboardPage() {
           )}
         </div>
         {isPresenting && slides && (
-          <AIPresenter slides={slides} onClose={handleClosePresentation} />
+          <PresentationView slides={slides} onClose={handleClosePresentation} />
         )}
       </main>
     </>
